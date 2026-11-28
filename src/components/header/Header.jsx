@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { MessageCircle, Menu, X, ShoppingBag, LogOut, LayoutDashboard } from 'lucide-react';
+import { MessageCircle, Menu, X, ShoppingBag, LogOut, LogIn, LayoutDashboard } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSelector } from 'react-redux';
 import { useAuth } from '../../context/AuthContext';
@@ -73,20 +73,22 @@ const Header = () => {
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-7">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              to={link.path}
-              className={`text-sm font-medium transition-colors hover:text-white ${
-                location.pathname === link.path ? 'text-white font-semibold' : 'text-white/75'
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
-        </nav>
+        {/* Desktop Navigation — hidden once the user signs in */}
+        {!isAuthenticated && (
+          <nav className="hidden lg:flex items-center gap-7">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.path}
+                className={`text-sm font-medium transition-colors hover:text-white ${
+                  location.pathname === link.path ? 'text-white font-semibold' : 'text-white/75'
+                }`}
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         {/* Actions */}
         <div className="flex items-center gap-3">
@@ -122,12 +124,20 @@ const Header = () => {
               </button>
             </div>
           ) : (
-            <Link
-              to="/contact"
-              className="hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/40 text-sm font-medium text-white hover:bg-white/10 transition-all"
-            >
-              Free Demo
-            </Link>
+            <div className="hidden sm:flex items-center gap-3">
+              <Link
+                to="/login"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/40 text-sm font-medium text-white hover:bg-white/10 transition-all"
+              >
+                <LogIn className="w-4 h-4" /> Login
+              </Link>
+              <Link
+                to="/contact"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/40 text-sm font-medium text-white hover:bg-white/10 transition-all"
+              >
+                Free Demo
+              </Link>
+            </div>
           )}
 
           <a
@@ -159,16 +169,18 @@ const Header = () => {
             className="lg:hidden bg-site border-t border-white/30 overflow-hidden"
           >
             <div className="px-6 py-4 flex flex-col gap-3">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-sm font-medium text-white/75 hover:text-white py-2"
-                >
-                  {link.name}
-                </Link>
-              ))}
+              {/* Site links — hidden once the user signs in */}
+              {!isAuthenticated &&
+                navLinks.map((link) => (
+                  <Link
+                    key={link.name}
+                    to={link.path}
+                    onClick={() => setMobileOpen(false)}
+                    className="text-sm font-medium text-white/75 hover:text-white py-2"
+                  >
+                    {link.name}
+                  </Link>
+                ))}
 
               {isAuthenticated ? (
                 <>
@@ -187,13 +199,22 @@ const Header = () => {
                   </button>
                 </>
               ) : (
-                <Link
-                  to="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="mt-2 w-full py-2.5 rounded-xl border border-white/40 text-sm font-medium text-white text-center"
-                >
-                  Free Demo
-                </Link>
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="mt-2 w-full py-2.5 rounded-xl border border-white/40 text-sm font-medium text-white text-center"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="w-full py-2.5 rounded-xl border border-white/40 text-sm font-medium text-white text-center"
+                  >
+                    Free Demo
+                  </Link>
+                </>
               )}
 
               <a

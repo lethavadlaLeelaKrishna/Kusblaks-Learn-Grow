@@ -2,20 +2,28 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Users, ArrowLeft, User, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { waLink } from '../../data/courses';
+import { verifyTrainer, isTrainerConfigured } from '../../lib/credentials';
 
-const TrainerLogin = ({ onLogin, onBack, onSignup }) => {
+const TrainerLogin = ({ onLogin, onBack, backLabel = 'Back to role selection' }) => {
   const [form, setForm] = useState({ identifier: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setError('');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.identifier || !form.password) {
       setError('Please enter your email / trainer ID / username and password.');
+      return;
+    }
+    // Credentials are checked against the values stored in the environment
+    // variables — they are never written into the code.
+    if (!verifyTrainer(form.identifier, form.password)) {
+      setError('Invalid trainer username or password.');
       return;
     }
     setError('');
@@ -35,7 +43,7 @@ const TrainerLogin = ({ onLogin, onBack, onSignup }) => {
           onClick={onBack}
           className="flex items-center gap-2 text-sm text-white/75 hover:text-white transition-colors mb-8"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to role selection
+          <ArrowLeft className="w-4 h-4" /> {backLabel}
         </button>
 
         <div className="text-center mb-10">
@@ -45,6 +53,13 @@ const TrainerLogin = ({ onLogin, onBack, onSignup }) => {
           <h1 className="text-3xl font-bold text-white mb-2">Trainer Login</h1>
           <p className="text-white/75 text-sm">Sign in to manage your courses and students.</p>
         </div>
+
+        {!isTrainerConfigured() && (
+          <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-4 py-2 mb-6">
+            Trainer credentials are not configured. Add VITE_TRAINER_USERNAME and
+            VITE_TRAINER_PASSWORD to your <code>.env</code> file.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {/* Email / Trainer ID / Username */}
@@ -126,14 +141,15 @@ const TrainerLogin = ({ onLogin, onBack, onSignup }) => {
         </form>
 
         <p className="text-center text-xs text-white/75 mt-8">
-          Want to teach with us?{' '}
-          <button
-            type="button"
-            onClick={onSignup}
+          Trainer access is issued by Kusblaks administration. Forgotten your password?{' '}
+          <a
+            href={waLink('Hi Sir/Madam, I need help with my Kusblaks trainer login.')}
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-white font-semibold hover:underline"
           >
-            Sign up
-          </button>
+            Contact us
+          </a>
         </p>
       </motion.div>
     </div>

@@ -1,18 +1,70 @@
 import { motion } from 'framer-motion';
-import { Users, FileText, BarChart3, Plus, MoreVertical, CheckCircle } from 'lucide-react';
+import { Users, Layers, Star, Plus } from 'lucide-react';
 import { waLink } from '../../data/courses';
+import { useLMS } from '../../hooks/useLMS';
+import ManageStudents from '../../components/dashboard/ManageStudents';
+import BatchesPanel from '../../components/dashboard/BatchesPanel';
+import AssignPanel from '../../components/dashboard/AssignPanel';
+import GradePanel from '../../components/dashboard/GradePanel';
 
-const TrainerDashboard = ({ onLogout }) => {
-  const activeCourses = [
-    { name: "React JS", students: 124, status: "Active", revenue: "$2,400" },
-    { name: "JavaScript", students: 89, status: "Reviewing", revenue: "$1,850" },
-    { name: "Prompt Engineering", students: 56, status: "Active", revenue: "$1,200" }
-  ];
+const TrainerDashboard = ({
+  onLogout,
+  students = [],
+  onCreateStudent,
+  onRemoveStudent,
+  onUpdateStudent,
+}) => {
+  const {
+    lms,
+    addBatch,
+    updateBatch,
+    removeBatch,
+    assignWork,
+    updateAssignment,
+    removeAssignment,
+    saveResult,
+    clearResult,
+    purgeStudent,
+  } = useLMS();
+
+  // Deleting a student also clears the points / notifications we stored for them.
+  const handleRemoveStudent = (studentId) => {
+    const student = students.find((s) => s.studentId === studentId);
+    const ok = window.confirm(
+      `Delete ${student?.name ?? 'this student'}?\n\nTheir login and any points awarded to them will be removed. This cannot be undone.`,
+    );
+    if (!ok) return;
+    purgeStudent(studentId);
+    onRemoveStudent(studentId);
+  };
+
+  // Deleting a batch also removes its assigned work and unassigns its students.
+  const handleRemoveBatch = (batchId) => {
+    const batch = lms.batches.find((b) => b.id === batchId);
+    const members = students.filter((s) => s.batchId === batchId);
+    const ok = window.confirm(
+      `Delete batch "${batch?.name ?? ''}"?\n\nIts assigned tasks/quizzes/projects will be removed${members.length ? ` and ${members.length} student(s) will be left without a batch` : ''}. This cannot be undone.`,
+    );
+    if (!ok) return;
+    members.forEach((s) => onUpdateStudent(s.studentId, { batchId: null }));
+    removeBatch(batchId);
+  };
+
+  const handleRemoveAssignment = (id) => {
+    const item = lms.assignments.find((a) => a.id === id);
+    const ok = window.confirm(
+      `Delete "${item?.title ?? 'this work'}"?\n\nAny points already awarded for it will be removed.`,
+    );
+    if (!ok) return;
+    removeAssignment(id);
+  };
+
+  const totalPoints = lms.results.reduce((sum, r) => sum + (Number(r.points) || 0), 0);
 
   const metrics = [
-    { icon: <Users className="w-5 h-5" />, label: "Total Students", value: "269", trend: "+12%" },
-    { icon: <FileText className="w-5 h-5" />, label: "Courses Published", value: "5", trend: "+1" },
-    { icon: <BarChart3 className="w-5 h-5" />, label: "Monthly Revenue", value: "$5,450", trend: "+18%" }
+    { icon: <Users className="w-5 h-5" />, label: 'Registered Students', value: String(students.length) },
+    { icon: <Layers className="w-5 h-5" />, label: 'Batches', value: String(lms.batches.length) },
+    { icon: <Star className="w-5 h-5" />, label: 'Points Awarded', value: String(totalPoints) },
   ];
 
   return (
@@ -30,19 +82,23 @@ const TrainerDashboard = ({ onLogout }) => {
             </div>
             <div>
               <h1 className="text-3xl font-bold text-white">Trainer Console</h1>
-              <p className="text-white/75">Manage your students, courses, and view detailed analytics.</p>
+              <p className="text-white/75">
+                Create batches, add students, assign work and award points.
+              </p>
             </div>
           </div>
           <div className="flex gap-4">
             <a
-              href={waLink("Hi Sir/Madam, I'd like to create a new course on Kusblaks. Please guide me through the process.")}
+              href={waLink(
+                "Hi Sir/Madam, I'd like to create a new course on Kusblaks. Please guide me through the process.",
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-gold bubble-hover flex items-center gap-2 px-6 py-2 rounded-full text-sm font-semibold shadow-md"
             >
               <Plus className="w-4 h-4" /> Create Course
             </a>
-            <button 
+            <button
               onClick={onLogout}
               className="px-6 py-2 rounded-full border border-white/40 text-sm text-white/75 hover:text-white hover:bg-white/10 transition-all"
             >
@@ -51,7 +107,7 @@ const TrainerDashboard = ({ onLogout }) => {
           </div>
         </div>
 
-        {/* Metrics Grid */}
+        {/* Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {metrics.map((metric, idx) => (
             <motion.div
@@ -61,13 +117,8 @@ const TrainerDashboard = ({ onLogout }) => {
               transition={{ delay: idx * 0.1 }}
               className="glass p-6 rounded-2xl border border-white/30 shadow-sm bubble-hover"
             >
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-10 h-10 bg-site rounded-xl flex items-center justify-center text-white border border-white/30">
-                  {metric.icon}
-                </div>
-                <span className="text-emerald-600 text-xs font-bold bg-emerald-50 px-2 py-1 rounded-lg">
-                  {metric.trend}
-                </span>
+              <div className="w-10 h-10 bg-site rounded-xl flex items-center justify-center text-white border border-white/30 mb-4">
+                {metric.icon}
               </div>
               <p className="text-white/75 text-sm mb-1">{metric.label}</p>
               <p className="text-2xl font-bold text-white">{metric.value}</p>
@@ -75,77 +126,40 @@ const TrainerDashboard = ({ onLogout }) => {
           ))}
         </div>
 
-        {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Active Courses Table */}
-          <div className="lg:col-span-2 glass p-8 rounded-[2rem] border border-white/30 shadow-sm">
-            <h2 className="text-2xl font-bold text-white mb-8">Course Management</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-white/20">
-                    <th className="pb-4 text-xs text-white uppercase tracking-wider font-semibold">Course Name</th>
-                    <th className="pb-4 text-xs text-white uppercase tracking-wider font-semibold">Students</th>
-                    <th className="pb-4 text-xs text-white uppercase tracking-wider font-semibold">Status</th>
-                    <th className="pb-4 text-xs text-white uppercase tracking-wider font-semibold text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  {activeCourses.map((course, idx) => (
-                    <tr key={idx} className="group hover:bg-white/10 transition-colors">
-                      <td className="py-4 font-medium text-white">{course.name}</td>
-                      <td className="py-4 text-white/75">{course.students}</td>
-                      <td className="py-4">
-                        <span className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase ${
-                          course.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
-                        }`}>
-                          {course.status}
-                        </span>
-                      </td>
-                      <td className="py-4 text-right">
-                        <a
-                          href={waLink(`Hi Sir/Madam, I'd like to manage my course "${course.name}" on Kusblaks.`)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Manage ${course.name}`}
-                          className="inline-flex p-2 hover:bg-white/10 rounded-lg text-white hover:text-white transition-all"
-                        >
-                          <MoreVertical className="w-4 h-4" />
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {/* Batches → Students → Assign → Points */}
+        <BatchesPanel
+          batches={lms.batches}
+          students={students}
+          onCreate={addBatch}
+          onUpdate={updateBatch}
+          onRemove={handleRemoveBatch}
+        />
 
-          {/* Pending Reviews */}
-          <div className="flex flex-col gap-6">
-            <h2 className="text-2xl font-bold text-white">Pending Reviews</h2>
-            <div className="flex flex-col gap-4">
-              {[1, 2].map((item) => (
-                <div key={item} className="glass p-6 rounded-2xl border border-white/30 flex items-start gap-4 hover:border-white transition-all cursor-pointer shadow-sm">
-                  <div className="w-10 h-10 rounded-full bg-site flex items-center justify-center text-sm font-bold text-white shrink-0">
-                    JD
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-white text-sm font-semibold mb-1">John Doe submitted "Module 3 Quiz"</p>
-                    <p className="text-white text-xs mb-3">15 minutes ago</p>
-                    <a
-                      href={waLink('Hi Sir/Madam, I need to grade a student submission ("Module 3 Quiz") on Kusblaks. Please assist.')}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-white text-xs font-bold hover:underline"
-                    >
-                      <CheckCircle className="w-3 h-3" /> Grade Submission
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <ManageStudents
+          students={students}
+          batches={lms.batches}
+          onCreate={onCreateStudent}
+          onRemove={handleRemoveStudent}
+          onUpdate={onUpdateStudent}
+        />
+
+        <AssignPanel
+          batches={lms.batches}
+          students={students}
+          assignments={lms.assignments}
+          onAssign={assignWork}
+          onUpdate={updateAssignment}
+          onRemove={handleRemoveAssignment}
+        />
+
+        <GradePanel
+          batches={lms.batches}
+          students={students}
+          assignments={lms.assignments}
+          lms={lms}
+          onSave={saveResult}
+          onClear={clearResult}
+        />
       </motion.div>
     </div>
   );

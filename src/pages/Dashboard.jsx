@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GraduationCap, Users, ArrowRight, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import useStudents from '../hooks/useStudents';
 import StudentDashboard from './dashboard/StudentDashboard';
 import TrainerDashboard from './dashboard/TrainerDashboard';
 import StudentLogin from './dashboard/StudentLogin';
 import TrainerLogin from './dashboard/TrainerLogin';
-import StudentSignup from './dashboard/StudentSignup';
-import TrainerSignup from './dashboard/TrainerSignup';
 
 const RoleSelect = ({ onSelect }) => (
   <div className="min-h-[60vh] flex items-center justify-center px-6">
@@ -76,13 +75,20 @@ const Dashboard = () => {
   // Context API: read the shared auth state
   const { user, isAuthenticated, login, logout } = useAuth();
 
-  // view: 'select' | 'student-login' | 'trainer-login' | 'student-signup' | 'trainer-signup' | 'dashboard'
+  // Student accounts are created by the admin (trainer) and kept on the device.
+  const { students, createStudent, removeStudent, updateStudent } = useStudents();
+
+  // view: 'select' | 'student-login' | 'trainer-login' | 'dashboard'
   const [view, setView] = useState(() => (isAuthenticated && user) ? 'dashboard' : 'select');
   const [userType, setUserType] = useState(() => (isAuthenticated && user) ? user.role : null);
 
-  const handleLogin = (type) => {
+  const handleLogin = (type, account) => {
     // store the logged-in user in context (persisted to localStorage)
-    login({ name: type === 'student' ? 'Student' : 'Trainer', role: type });
+    login({
+      name: type === 'student' ? (account?.name ?? 'Student') : 'Trainer',
+      role: type,
+      studentId: account?.studentId ?? null,
+    });
     setUserType(type);
     setView('dashboard');
   };
@@ -100,9 +106,9 @@ const Dashboard = () => {
       {view === 'student-login' && (
         <StudentLogin
           key="student-login"
+          students={students}
           onBack={() => setView('select')}
-          onSignup={() => setView('student-signup')}
-          onLogin={() => handleLogin('student')}
+          onLogin={(account) => handleLogin('student', account)}
         />
       )}
 
@@ -110,26 +116,7 @@ const Dashboard = () => {
         <TrainerLogin
           key="trainer-login"
           onBack={() => setView('select')}
-          onSignup={() => setView('trainer-signup')}
           onLogin={() => handleLogin('trainer')}
-        />
-      )}
-
-      {view === 'student-signup' && (
-        <StudentSignup
-          key="student-signup"
-          onBack={() => setView('student-login')}
-          onLogin={() => setView('student-login')}
-          onSignup={() => handleLogin('student')}
-        />
-      )}
-
-      {view === 'trainer-signup' && (
-        <TrainerSignup
-          key="trainer-signup"
-          onBack={() => setView('trainer-login')}
-          onLogin={() => setView('trainer-login')}
-          onSignup={() => handleLogin('trainer')}
         />
       )}
 
@@ -138,7 +125,14 @@ const Dashboard = () => {
       )}
 
       {view === 'dashboard' && userType === 'trainer' && (
-        <TrainerDashboard key="trainer-dash" onLogout={handleLogout} />
+        <TrainerDashboard
+          key="trainer-dash"
+          students={students}
+          onCreateStudent={createStudent}
+          onRemoveStudent={removeStudent}
+          onUpdateStudent={updateStudent}
+          onLogout={handleLogout}
+        />
       )}
     </AnimatePresence>
   );

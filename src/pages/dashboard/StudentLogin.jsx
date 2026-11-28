@@ -3,23 +3,38 @@ import { motion } from 'framer-motion';
 import { GraduationCap, ArrowLeft, User, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { waLink } from '../../data/courses';
 
-const StudentLogin = ({ onLogin, onBack, onSignup }) => {
+// Student accounts are created by the admin (trainer) inside the Trainer Console.
+// The list of accounts is passed in from the Dashboard, which stores them locally.
+const StudentLogin = ({ onLogin, onBack, students = [], backLabel = 'Back to role selection' }) => {
   const [form, setForm] = useState({ identifier: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setError('');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.identifier || !form.password) {
-      setError('Please enter your email / student ID / username and password.');
+    const id = form.identifier.trim().toLowerCase();
+    if (!id || !form.password) {
+      setError('Please enter your student ID and password.');
+      return;
+    }
+    // Match the credentials the admin created for this student.
+    const account = students.find(
+      (s) =>
+        s.studentId.toLowerCase() === id && s.password === form.password,
+    );
+    if (!account) {
+      setError(
+        'Invalid student ID or password. Student accounts are created by Kusblaks admin.',
+      );
       return;
     }
     setError('');
-    onLogin();
+    onLogin(account);
   };
 
   return (
@@ -35,7 +50,7 @@ const StudentLogin = ({ onLogin, onBack, onSignup }) => {
           onClick={onBack}
           className="flex items-center gap-2 text-sm text-white/75 hover:text-white transition-colors mb-8"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to role selection
+          <ArrowLeft className="w-4 h-4" /> {backLabel}
         </button>
 
         <div className="text-center mb-10">
@@ -47,10 +62,10 @@ const StudentLogin = ({ onLogin, onBack, onSignup }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          {/* Email / Student ID / Username */}
+          {/* Student ID */}
           <div className="text-left">
             <label className="block text-xs font-semibold text-white/75 uppercase tracking-wider mb-2">
-              Email, Student ID or Username
+              Student ID
             </label>
             <div className="relative">
               <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white" />
@@ -59,7 +74,7 @@ const StudentLogin = ({ onLogin, onBack, onSignup }) => {
                 name="identifier"
                 value={form.identifier}
                 onChange={handleChange}
-                placeholder="student@example.com / STU12345 / yourname"
+                placeholder="STU12345"
                 className="w-full bg-white/10 border border-white/40 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/60 focus:outline-none focus:border-white focus:bg-white/15 transition-all"
               />
             </div>
@@ -126,14 +141,15 @@ const StudentLogin = ({ onLogin, onBack, onSignup }) => {
         </form>
 
         <p className="text-center text-xs text-white/75 mt-8">
-          Don't have an account?{' '}
-          <button
-            type="button"
-            onClick={onSignup}
+          Student IDs and passwords are created by Kusblaks admin.{' '}
+          <a
+            href={waLink('Hi Sir/Madam, I would like to get my Kusblaks student login ID and password.')}
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-white font-semibold hover:underline"
           >
-            Sign up
-          </button>
+            Request your account
+          </a>
         </p>
       </motion.div>
     </div>
