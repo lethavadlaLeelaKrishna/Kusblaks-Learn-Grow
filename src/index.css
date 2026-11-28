@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #d4af37;
+  --color-primary-dark: #b8860b;
+  --color-secondary: #f7c948;
+  --color-accent: #e8c766;
+}
+
+:root {
+  /* Plain gold theme palette */
+  --gold: #d4af37;
+  --gold-bright: #f7c948;
+  --gold-deep: #b8860b;
+  --gold-darker: #8a6d0b;
+  --gold-light: #fbf3d0;
+  --gold-soft: #fae7b5;
+
+  --primary: #d4af37;
+  --primary-dark: #b8860b;
+  --secondary: #f7c948;
+  --accent: #e8c766;
+
+  /* Text: dark on light background */
+  --ink: #0f172a;
+  --ink-soft: #475569;
+
+  /* Light blue site gradient (user-supplied) */
+  --bg-gradient: linear-gradient(90deg, #EBF4F5 0%, #B5C6E0 100%);
+  --bg-page: #ebf4f5;
+  --card-bg: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(15, 23, 42, 0.1);
+
+  /* Dark gradient kept only for buttons so they pop on the light background */
+  --btn-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: hsla(186, 33%, 94%, 1);
+  background: linear-gradient(90deg, hsla(186, 33%, 94%, 1) 0%, hsla(216, 41%, 79%, 1) 100%);
+  background: -moz-linear-gradient(90deg, hsla(186, 33%, 94%, 1) 0%, hsla(216, 41%, 79%, 1) 100%);
+  background: -webkit-linear-gradient(90deg, hsla(186, 33%, 94%, 1) 0%, hsla(216, 41%, 79%, 1) 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Custom Glassmorphism Utility */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-dark {
+  background: var(--bg-gradient);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Site-wide background gradient */
+.bg-site {
+  background: var(--bg-gradient);
+}
+
+.text-gradient {
+  color: #0f172a;
+}
+
+.bg-gradient-primary {
+  background: var(--bg-gradient);
+}
+
+/* Hero / banner backgrounds */
+.bg-gradient-hero {
+  background: var(--bg-gradient);
+}
+
+.bg-gradient-gold {
+  background: var(--bg-gradient);
+}
+
+.bg-gradient-whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+}
+
+.text-shadow-glow {
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.35);
+}
+
+/* Buttons matched to the site background gradient */
+.btn-gold {
+  background: var(--btn-gradient);
+  color: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.9);
+}
+.btn-gold:hover {
+  background: var(--btn-gradient);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ebf4f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.35); }
+  50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.65); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* ===== Mini bubble effects ===== */
+
+/* Cursor bubble trail */
+@keyframes bubble-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--drift, 0px)), calc(-50% - 60px)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.bubble {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.55), rgba(59, 130, 246, 0.15));
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  animation: bubble-pop 0.9s ease-out forwards;
+}
+
+/* Mini bubbles rising on element hover */
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-70px) scale(1);
+    opacity: 0;
+  }
+}
+
+.bubble-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.bubble-hover::before,
+.bubble-hover::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.5), rgba(59, 130, 246, 0.15));
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bubble-hover::before {
+  left: 22%;
+}
+
+.bubble-hover::after {
+  left: 65%;
+  width: 9px;
+  height: 9px;
+}
+
+.bubble-hover:hover::before {
+  animation: bubble-rise 1.1s ease-in-out infinite;
+}
+
+.bubble-hover:hover::after {
+  animation: bubble-rise 1.1s ease-in-out infinite;
+  animation-delay: 0.35s;
+}
+
+/* =========================================================
+   LIGHT THEME OVERRIDES
+   The markup across the site was written for a dark theme
+   using white-on-dark utility classes. These unlayered rules
+   (which take priority over Tailwind's layered utilities)
+   remap them to dark-on-light so every page stays readable
+   on the new light gradient background.
+   ========================================================= */
+
+/* Text */
+.text-white { color: #0f172a; }
+.text-white\/90 { color: #1e293b; }
+.text-white\/80 { color: #334155; }
+.text-white\/75 { color: #475569; }
+.text-white\/70 { color: #475569; }
+.text-white\/60 { color: #64748b; }
+.text-white\/50 { color: #64748b; }
+.text-white\/40 { color: #94a3b8; }
+.hover\:text-white:hover { color: #0f172a; }
+
+/* Borders */
+.border-white { border-color: rgba(15, 23, 42, 0.25); }
+.border-white\/60 { border-color: rgba(15, 23, 42, 0.18); }
+.border-white\/40 { border-color: rgba(15, 23, 42, 0.14); }
+.border-white\/30 { border-color: rgba(15, 23, 42, 0.12); }
+.border-white\/20 { border-color: rgba(15, 23, 42, 0.1); }
+.border-white\/15 { border-color: rgba(15, 23, 42, 0.1); }
+.border-white\/10 { border-color: rgba(15, 23, 42, 0.08); }
+.hover\:border-white:hover { border-color: rgba(15, 23, 42, 0.3); }
+
+/* Translucent fills */
+.bg-white\/20 { background-color: rgba(15, 23, 42, 0.06); }
+.bg-white\/15 { background-color: rgba(15, 23, 42, 0.06); }
+.bg-white\/10 { background-color: rgba(15, 23, 42, 0.05); }
+.bg-white\/5 { background-color: rgba(15, 23, 42, 0.04); }
+.hover\:bg-white\/15:hover { background-color: rgba(15, 23, 42, 0.07); }
+.hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.06); }
+
+/* Cards that reuse the page gradient get a soft light-panel look */
+.bg-site.rounded-3xl {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+}
+.bg-site.rounded-2xl {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* Keep white text on the dark / coloured surfaces that need it */
+.bg-\[\#111111\] .text-white,
+.bg-green-500.text-white,
+.from-green-500.text-white,
+.from-\[\#f7c948\].text-white,
+.from-\[\#b8860b\].text-white,
+.from-\[\#d4af37\].text-white,
+.btn-gold {
+  color: #ffffff;
+}
